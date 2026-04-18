@@ -24,18 +24,15 @@ export function ExpenseList({
 
   if (!expenses || !expenses.length) {
     return (
-      <Card>
-        <CardContent className="py-8 text-center text-muted-foreground">
+      <Card className="border-dashed border-blue-100 bg-blue-50/20">
+        <CardContent className="py-8 text-center text-slate-400">
           No expenses found
         </CardContent>
       </Card>
     );
   }
 
-  // Helper to get user details from cache or look up from expense
   const getUserDetails = (userId) => {
-    // For the group context, we need to look up members from somewhere else
-    // This is a simplified fallback
     return {
       name:
         userId === currentUser?._id
@@ -46,7 +43,6 @@ export function ExpenseList({
     };
   };
 
-  // Check if the user can delete an expense (creator or payer)
   const canDeleteExpense = (expense) => {
     if (!currentUser) return false;
     return (
@@ -55,9 +51,7 @@ export function ExpenseList({
     );
   };
 
-  // Handle delete expense
   const handleDeleteExpense = async (expense) => {
-    // Use basic JavaScript confirm
     const confirmed = window.confirm(
       "Are you sure you want to delete this expense? This action cannot be undone."
     );
@@ -75,7 +69,7 @@ export function ExpenseList({
   return (
     <div className="flex flex-col gap-4">
       {expenses.map((expense) => {
-        const payer = getUserDetails(expense.paidByUserId, expense);
+        const payer = getUserDetails(expense.paidByUserId);
         const isCurrentUserPayer = expense.paidByUserId === currentUser?._id;
         const category = getCategoryById(expense.category);
         const CategoryIcon = getCategoryIcon(category.id);
@@ -83,27 +77,29 @@ export function ExpenseList({
 
         return (
           <Card
-            className="hover:bg-muted/30 transition-colors"
+            className="hover:bg-blue-50/40 transition-colors border-slate-200"
             key={expense._id}
           >
             <CardContent className="py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {/* Category icon */}
-                  <div className="bg-primary/10 p-2 rounded-full">
-                    <CategoryIcon className="h-5 w-5 text-primary" />
+                  {/* Category icon - Themed Blue */}
+                  <div className="bg-blue-100 p-2.5 rounded-xl">
+                    <CategoryIcon className="h-5 w-5 text-blue-600" />
                   </div>
 
                   <div>
-                    <h3 className="font-medium">{expense.description}</h3>
-                    <div className="flex items-center text-sm text-muted-foreground gap-2">
+                    <h3 className="font-semibold text-slate-800 tracking-tight">
+                      {expense.description}
+                    </h3>
+                    <div className="flex items-center text-sm text-slate-500 gap-2">
                       <span>
                         {format(new Date(expense.date), "MMM d, yyyy")}
                       </span>
                       {showOtherPerson && (
                         <>
-                          <span>•</span>
-                          <span>
+                          <span className="text-slate-300">•</span>
+                          <span className="font-medium text-blue-500">
                             {isCurrentUserPayer ? "You" : payer.name} paid
                           </span>
                         </>
@@ -112,22 +108,22 @@ export function ExpenseList({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="font-medium">
+                    <div className="font-bold text-slate-900">
                       ${expense.amount.toFixed(2)}
                     </div>
                     {isGroupExpense ? (
-                      <Badge variant="outline" className="mt-1">
-                        Group expense
+                      <Badge variant="outline" className="mt-1 border-blue-100 text-blue-600 bg-blue-50/50">
+                        Group
                       </Badge>
                     ) : (
-                      <div className="text-sm text-muted-foreground">
+                      <div className="text-xs font-semibold uppercase tracking-wider mt-1">
                         {isCurrentUserPayer ? (
-                          <span className="text-green-600">You paid</span>
+                          <span className="text-blue-600">You Paid</span>
                         ) : (
-                          <span className="text-red-600">
-                            {payer.name} paid
+                          <span className="text-slate-500">
+                            {payer.name} Paid
                           </span>
                         )}
                       </div>
@@ -138,21 +134,21 @@ export function ExpenseList({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 rounded-full text-red-500 hover:text-red-700 hover:bg-red-100"
+                      className="h-9 w-9 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all"
                       onClick={() => handleDeleteExpense(expense)}
                     >
                       <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Delete expense</span>
+                      <span className="sr-only">Delete</span>
                     </Button>
                   )}
                 </div>
               </div>
 
-              {/* Display splits info */}
-              <div className="mt-3 text-sm">
+              {/* Display splits info - Themed Blue */}
+              <div className="mt-4 pt-4 border-t border-slate-100">
                 <div className="flex gap-2 flex-wrap">
                   {expense.splits.map((split, idx) => {
-                    const splitUser = getUserDetails(split.userId, expense);
+                    const splitUser = getUserDetails(split.userId);
                     const isCurrentUser = split.userId === currentUser?._id;
                     const shouldShow =
                       showOtherPerson ||
@@ -165,18 +161,21 @@ export function ExpenseList({
                     return (
                       <Badge
                         key={idx}
-                        variant={split.paid ? "outline" : "secondary"}
-                        className="flex items-center gap-1"
+                        variant="secondary"
+                        className={`flex items-center gap-1.5 px-2 py-1 border-none shadow-sm ${
+                          split.paid 
+                            ? "bg-blue-100 text-blue-700 hover:bg-blue-200" 
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        }`}
                       >
-                        <Avatar className="h-4 w-4">
+                        <Avatar className="h-4 w-4 border border-white/50">
                           <AvatarImage src={splitUser.imageUrl} />
-                          <AvatarFallback>
+                          <AvatarFallback className="text-[10px] bg-white text-blue-600 font-bold">
                             {splitUser.name?.charAt(0) || "?"}
                           </AvatarFallback>
                         </Avatar>
-                        <span>
-                          {isCurrentUser ? "You" : splitUser.name}: $
-                          {split.amount.toFixed(2)}
+                        <span className="text-[11px] font-medium">
+                          {isCurrentUser ? "You" : splitUser.name}: ${split.amount.toFixed(2)}
                         </span>
                       </Badge>
                     );

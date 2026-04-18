@@ -15,7 +15,6 @@ export function SettlementList({
   userLookupMap,
 }) {
   const { data: currentUser } = useConvexQuery(api.users.getCurrentUser);
-  console.log("settlements", settlements);
 
   if (!settlements || !settlements.length) {
     return (
@@ -29,7 +28,6 @@ export function SettlementList({
 
   // Helper to get user details from cache or look up
   const getUserDetails = (userId) => {
-    // Simplified fallback
     return {
       name:
         userId === currentUser?._id
@@ -51,19 +49,19 @@ export function SettlementList({
 
         return (
           <Card
-            className="hover:bg-muted/30 transition-colors"
+            className="hover:bg-blue-50/30 transition-colors border-slate-200"
             key={settlement._id}
           >
             <CardContent className="py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {/* Settlement icon */}
-                  <div className="bg-primary/10 p-2 rounded-full">
-                    <ArrowLeftRight className="h-5 w-5 text-primary" />
+                  {/* Settlement icon - themed blue */}
+                  <div className="bg-blue-100 p-2 rounded-full">
+                    <ArrowLeftRight className="h-5 w-5 text-blue-600" />
                   </div>
 
                   <div>
-                    <h3 className="font-medium">
+                    <h3 className="font-medium text-slate-900">
                       {isCurrentUserPayer
                         ? `You paid ${receiver.name}`
                         : isCurrentUserReceiver
@@ -85,21 +83,21 @@ export function SettlementList({
                 </div>
 
                 <div className="text-right">
-                  <div className="font-medium">
+                  <div className="font-semibold text-slate-900">
                     ${settlement.amount.toFixed(2)}
                   </div>
                   {isGroupSettlement ? (
-                    <Badge variant="outline" className="mt-1">
+                    <Badge variant="outline" className="mt-1 border-blue-200 text-blue-700 bg-blue-50">
                       Group settlement
                     </Badge>
                   ) : (
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm font-medium">
                       {isCurrentUserPayer ? (
-                        <span className="text-amber-600">You paid</span>
+                        <span className="text-blue-600">You paid</span>
                       ) : isCurrentUserReceiver ? (
-                        <span className="text-green-600">You received</span>
+                        <span className="text-sky-600">You received</span>
                       ) : (
-                        <span>Payment</span>
+                        <span className="text-slate-500">Payment</span>
                       )}
                     </div>
                   )}

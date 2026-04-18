@@ -26,14 +26,13 @@ export default function SettlementPage() {
   if (isLoading) {
     return (
       <div className="container mx-auto py-12">
-        <BarLoader width={"100%"} color="#36d7b7" />
+        {/* Updated loader to match blue theme */}
+        <BarLoader width={"100%"} color="#2563eb" />
       </div>
     );
   }
 
-  // Function to handle after successful settlement creation
   const handleSuccess = () => {
-    // Redirect based on type
     if (type === "user") {
       router.push(`/person/${id}`);
     } else if (type === "group") {
@@ -46,43 +45,53 @@ export default function SettlementPage() {
       <Button
         variant="outline"
         size="sm"
-        className="mb-4"
+        className="mb-6 hover:text-blue-600 hover:border-blue-200 transition-colors"
         onClick={() => router.back()}
       >
         <ArrowLeft className="h-4 w-4 mr-2" />
         Back
       </Button>
 
-      <div className="mb-6">
-        <h1 className="text-5xl gradient-title">Record a settlement</h1>
-        <p className="text-muted-foreground mt-1">
+      <div className="mb-8">
+        {/* Changed gradient-title style to a solid blue/slate font for clarity */}
+        <h1 className="text-4xl font-bold tracking-tight text-slate-900">
+          Record a settlement
+        </h1>
+        <p className="text-blue-600/80 font-medium mt-1">
           {type === "user"
             ? `Settling up with ${data?.counterpart?.name}`
             : `Settling up in ${data?.group?.name}`}
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
+      <Card className="border-blue-100 shadow-sm">
+        <CardHeader className="border-b border-slate-50 pb-4">
           <div className="flex items-center gap-3">
             {type === "user" ? (
-              <Avatar className="h-10 w-10">
+              <Avatar className="h-12 w-12 border-2 border-blue-50">
                 <AvatarImage src={data?.counterpart?.imageUrl} />
-                <AvatarFallback>
+                <AvatarFallback className="bg-blue-50 text-blue-600 font-bold">
                   {data?.counterpart?.name?.charAt(0) || "?"}
                 </AvatarFallback>
               </Avatar>
             ) : (
-              <div className="bg-primary/10 p-2 rounded-md">
-                <Users className="h-6 w-6 text-primary" />
+              <div className="bg-blue-50 p-3 rounded-xl">
+                <Users className="h-6 w-6 text-blue-600" />
               </div>
             )}
-            <CardTitle>
-              {type === "user" ? data?.counterpart?.name : data?.group?.name}
-            </CardTitle>
+            <div>
+              <CardTitle className="text-xl text-slate-800">
+                {type === "user" ? data?.counterpart?.name : data?.group?.name}
+              </CardTitle>
+              {type === "group" && (
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  Group Account
+                </span>
+              )}
+            </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <SettlementForm
             entityType={type}
             entityData={data}

@@ -10,41 +10,54 @@ export function GroupMembers({ members }) {
 
   if (!members || members.length === 0) {
     return (
-      <div className="text-center py-4 text-muted-foreground">
+      <div className="text-center py-4 text-muted-foreground italic">
         No members in this group
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {members.map((member) => {
         const isCurrentUser = member.id === currentUser?._id;
         const isAdmin = member.role === "admin";
 
         return (
-          <div key={member.id} className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8">
+          <div key={member.id} className="flex items-center justify-between group">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-9 w-9 border border-blue-100">
                 <AvatarImage src={member.imageUrl} />
-                <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
+                <AvatarFallback className="bg-blue-50 text-blue-600 font-semibold">
+                  {member.name.charAt(0)}
+                </AvatarFallback>
               </Avatar>
-              <div>
+              
+              <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium">
+                  <span className="text-sm font-semibold text-slate-800">
                     {isCurrentUser ? "You" : member.name}
                   </span>
                   {isCurrentUser && (
-                    <Badge variant="outline" className="text-xs py-0 h-5">
-                      You
+                    <Badge 
+                      variant="secondary" 
+                      className="text-[10px] uppercase tracking-wider px-1.5 h-4 bg-blue-100 text-blue-700 hover:bg-blue-100 border-none"
+                    >
+                      Self
                     </Badge>
                   )}
                 </div>
                 {isAdmin && (
-                  <span className="text-xs text-muted-foreground">Admin</span>
+                  <span className="text-xs font-medium text-sky-600">
+                    Group Admin
+                  </span>
                 )}
               </div>
             </div>
+
+            {/* Optional: Add a subtle indicator for current user row */}
+            {isCurrentUser && (
+              <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+            )}
           </div>
         );
       })}

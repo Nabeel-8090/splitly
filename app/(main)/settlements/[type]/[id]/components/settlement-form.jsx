@@ -14,7 +14,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 
-// Form schema validation
 const settlementSchema = z.object({
   amount: z
     .string()
@@ -29,8 +28,8 @@ const settlementSchema = z.object({
 export default function SettlementForm({ entityType, entityData, onSuccess }) {
   const { data: currentUser } = useConvexQuery(api.users.getCurrentUser);
   const createSettlement = useConvexMutation(api.settlements.createSettlement);
+  const [selectedGroupMemberId, setSelectedGroupMemberId] = useState(null);
 
-  // Set up form with validation
   const {
     register,
     handleSubmit,
@@ -45,384 +44,135 @@ export default function SettlementForm({ entityType, entityData, onSuccess }) {
     },
   });
 
-  // Get selected payment direction
-  const paymentType = watch("paymentType");
-
-  // Single user settlement
-  const handleUserSettlement = async (data) => {
+  const onSubmit = async (data) => {
     const amount = parseFloat(data.amount);
-
     try {
-      // Determine payer and receiver based on the selected payment type
-      const paidByUserId =
-        data.paymentType === "youPaid"
-          ? currentUser._id
-          : entityData.counterpart.userId;
+      let paidByUserId, receivedByUserId, groupId;
 
-      const receivedByUserId =
-        data.paymentType === "youPaid"
-          ? entityData.counterpart.userId
-          : currentUser._id;
-
-      await createSettlement.mutate({
-        amount,
-        note: data.note,
-        paidByUserId,
-        receivedByUserId,
-        // No groupId for user settlements
-      });
-
-      toast.success("Settlement recorded successfully!");
-      if (onSuccess) onSuccess();
-    } catch (error) {
-      toast.error("Failed to record settlement: " + error.message);
-    }
-  };
-
-  // Group settlement
-  const handleGroupSettlement = async (data, selectedUserId) => {
-    if (!selectedUserId) {
-      toast.error("Please select a group member to settle with");
-      return;
-    }
-
-    const amount = parseFloat(data.amount);
-
-    try {
-      // Get the selected user from the group balances
-      const selectedUser = entityData.balances.find(
-        (balance) => balance.userId === selectedUserId
-      );
-
-      if (!selectedUser) {
-        toast.error("Selected user not found in group");
-        return;
+      if (entityType === "user") {
+        paidByUserId = data.paymentType === "youPaid" ? currentUser._id : entityData.counterpart.userId;
+        receivedByUserId = data.paymentType === "youPaid" ? entityData.counterpart.userId : currentUser._id;
+      } else {
+        if (!selectedGroupMemberId) return toast.error("Please select a member");
+        paidByUserId = data.paymentType === "youPaid" ? currentUser._id : selectedGroupMemberId;
+        receivedByUserId = data.paymentType === "youPaid" ? selectedGroupMemberId : currentUser._id;
+        groupId = entityData.group.id;
       }
 
-      // Determine payer and receiver based on the selected payment type and balances
-      const paidByUserId =
-        data.paymentType === "youPaid" ? currentUser._id : selectedUser.userId;
-
-      const receivedByUserId =
-        data.paymentType === "youPaid" ? selectedUser.userId : currentUser._id;
-
-      await createSettlement.mutate({
-        amount,
-        note: data.note,
-        paidByUserId,
-        receivedByUserId,
-        groupId: entityData.group.id,
-      });
-
+      await createSettlement.mutate({ amount, note: data.note, paidByUserId, receivedByUserId, groupId });
       toast.success("Settlement recorded successfully!");
       if (onSuccess) onSuccess();
     } catch (error) {
-      toast.error("Failed to record settlement: " + error.message);
+      toast.error("Failed: " + error.message);
     }
   };
-
-  // Handle form submission
-  const onSubmit = async (data) => {
-    if (entityType === "user") {
-      await handleUserSettlement(data);
-    } else if (entityType === "group" && selectedGroupMemberId) {
-      await handleGroupSettlement(data, selectedGroupMemberId);
-    }
-  };
-
-  // For group settlements, we need to select a member
-  const [selectedGroupMemberId, setSelectedGroupMemberId] = useState(null);
 
   if (!currentUser) return null;
 
-  // Render the form for individual settlement
-  if (entityType === "user") {
-    const otherUser = entityData.counterpart;
-    const netBalance = entityData.netBalance;
-
-    return (
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Balance information */}
-        <div className="bg-muted p-4 rounded-lg">
-          <h3 className="font-medium mb-2">Current balance</h3>
-          {netBalance === 0 ? (
-            <p>You are all settled up with {otherUser.name}</p>
-          ) : netBalance > 0 ? (
-            <div className="flex justify-between items-center">
-              <p>
-                <span className="font-medium">{otherUser.name}</span> owes you
-              </p>
-              <span className="text-xl font-bold text-green-600">
-                ${netBalance.toFixed(2)}
-              </span>
-            </div>
-          ) : (
-            <div className="flex justify-between items-center">
-              <p>
-                You owe <span className="font-medium">{otherUser.name}</span>
-              </p>
-              <span className="text-xl font-bold text-red-600">
-                ${Math.abs(netBalance).toFixed(2)}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Payment direction */}
-        <div className="space-y-2">
-          <Label>Who paid?</Label>
-          <RadioGroup
-            defaultValue="youPaid"
-            {...register("paymentType")}
-            className="flex flex-col space-y-2"
-            onValueChange={(value) => {
-              // This manual approach is needed because RadioGroup doesn't work directly with react-hook-form
-              register("paymentType").onChange({
-                target: { name: "paymentType", value },
-              });
-            }}
-          >
-            <div className="flex items-center space-x-2 border rounded-md p-3">
-              <RadioGroupItem value="youPaid" id="youPaid" />
-              <Label htmlFor="youPaid" className="flex-grow cursor-pointer">
-                <div className="flex items-center">
-                  <Avatar className="h-6 w-6 mr-2">
-                    <AvatarImage src={currentUser.imageUrl} />
-                    <AvatarFallback>
-                      {currentUser.name.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span>You paid {otherUser.name}</span>
-                </div>
-              </Label>
-            </div>
-
-            <div className="flex items-center space-x-2 border rounded-md p-3">
-              <RadioGroupItem value="theyPaid" id="theyPaid" />
-              <Label htmlFor="theyPaid" className="flex-grow cursor-pointer">
-                <div className="flex items-center">
-                  <Avatar className="h-6 w-6 mr-2">
-                    <AvatarImage src={otherUser.imageUrl} />
-                    <AvatarFallback>{otherUser.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <span>{otherUser.name} paid you</span>
-                </div>
-              </Label>
-            </div>
-          </RadioGroup>
-        </div>
-
-        {/* Amount */}
-        <div className="space-y-2">
-          <Label htmlFor="amount">Amount</Label>
-          <div className="relative">
-            <span className="absolute left-3 top-2.5">$</span>
-            <Input
-              id="amount"
-              placeholder="0.00"
-              type="number"
-              step="0.01"
-              min="0.01"
-              className="pl-7"
-              {...register("amount")}
-            />
-          </div>
-          {errors.amount && (
-            <p className="text-sm text-red-500">{errors.amount.message}</p>
-          )}
-        </div>
-
-        {/* Note */}
-        <div className="space-y-2">
-          <Label htmlFor="note">Note (optional)</Label>
-          <Textarea
-            id="note"
-            placeholder="Dinner, rent, etc."
-            {...register("note")}
-          />
-        </div>
-
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Recording..." : "Record settlement"}
-        </Button>
-      </form>
-    );
-  }
-
-  // Render form for group settlement
-  if (entityType === "group") {
-    const groupMembers = entityData.balances;
-
-    return (
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Select group member */}
-        <div className="space-y-2">
-          <Label>Who are you settling with?</Label>
-          <div className="space-y-2">
-            {groupMembers.map((member) => {
-              const isSelected = selectedGroupMemberId === member.userId;
-              const isOwing = member.netBalance < 0; // negative means they owe you
-              const isOwed = member.netBalance > 0; // positive means you owe them
-
-              return (
-                <div
-                  key={member.userId}
-                  className={`border rounded-md p-3 cursor-pointer transition-colors ${
-                    isSelected
-                      ? "border-primary bg-primary/5"
-                      : "hover:bg-muted/50"
-                  }`}
-                  onClick={() => setSelectedGroupMemberId(member.userId)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={member.imageUrl} />
-                        <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium">{member.name}</span>
-                    </div>
-                    <div
-                      className={`font-medium ${
-                        isOwing
-                          ? "text-green-600"
-                          : isOwed
-                            ? "text-red-600"
-                            : ""
-                      }`}
-                    >
-                      {isOwing
-                        ? `They owe you $${Math.abs(member.netBalance).toFixed(2)}`
-                        : isOwed
-                          ? `You owe $${Math.abs(member.netBalance).toFixed(2)}`
-                          : "Settled up"}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {!selectedGroupMemberId && (
-            <p className="text-sm text-amber-600">
-              Please select a member to settle with
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      {/* Entity specific balance UI */}
+      {entityType === "user" ? (
+        <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-xl">
+          <h3 className="text-xs uppercase tracking-widest font-bold text-blue-600 mb-2">Current Balance</h3>
+          <div className="flex justify-between items-center">
+            <p className="text-sm font-medium text-slate-700">
+              {entityData.netBalance > 0 ? `${entityData.counterpart.name} owes you` : `You owe ${entityData.counterpart.name}`}
             </p>
-          )}
+            <span className={`text-xl font-bold ${entityData.netBalance >= 0 ? "text-blue-600" : "text-slate-900"}`}>
+              ${Math.abs(entityData.netBalance).toFixed(2)}
+            </span>
+          </div>
         </div>
-
-        {selectedGroupMemberId && (
-          <>
-            {/* Payment direction */}
-            <div className="space-y-2">
-              <Label>Who paid?</Label>
-              <RadioGroup
-                defaultValue="youPaid"
-                {...register("paymentType")}
-                className="flex flex-col space-y-2"
-                onValueChange={(value) => {
-                  register("paymentType").onChange({
-                    target: { name: "paymentType", value },
-                  });
-                }}
+      ) : (
+        <div className="space-y-3">
+          <Label className="text-slate-600">Select group member to settle with</Label>
+          <div className="grid gap-2">
+            {entityData.balances.map((member) => (
+              <div
+                key={member.userId}
+                className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer transition-all ${selectedGroupMemberId === member.userId
+                    ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600"
+                    : "hover:bg-slate-50 border-slate-200"
+                  }`}
+                onClick={() => setSelectedGroupMemberId(member.userId)}
               >
-                <div className="flex items-center space-x-2 border rounded-md p-3">
-                  <RadioGroupItem value="youPaid" id="youPaid" />
-                  <Label htmlFor="youPaid" className="flex-grow cursor-pointer">
-                    <div className="flex items-center">
-                      <Avatar className="h-6 w-6 mr-2">
-                        <AvatarImage src={currentUser.imageUrl} />
-                        <AvatarFallback>
-                          {currentUser.name.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span>
-                        You paid{" "}
-                        {
-                          groupMembers.find(
-                            (m) => m.userId === selectedGroupMemberId
-                          )?.name
-                        }
-                      </span>
-                    </div>
-                  </Label>
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={member.imageUrl} />
+                    <AvatarFallback className="bg-blue-100 text-blue-600 font-bold">{member.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <span className="text-sm font-semibold">{member.name}</span>
                 </div>
-
-                <div className="flex items-center space-x-2 border rounded-md p-3">
-                  <RadioGroupItem value="theyPaid" id="theyPaid" />
-                  <Label
-                    htmlFor="theyPaid"
-                    className="flex-grow cursor-pointer"
-                  >
-                    <div className="flex items-center">
-                      <Avatar className="h-6 w-6 mr-2">
-                        <AvatarImage
-                          src={
-                            groupMembers.find(
-                              (m) => m.userId === selectedGroupMemberId
-                            )?.imageUrl
-                          }
-                        />
-                        <AvatarFallback>
-                          {groupMembers
-                            .find((m) => m.userId === selectedGroupMemberId)
-                            ?.name.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span>
-                        {
-                          groupMembers.find(
-                            (m) => m.userId === selectedGroupMemberId
-                          )?.name
-                        }{" "}
-                        paid you
-                      </span>
-                    </div>
-                  </Label>
-                </div>
-              </RadioGroup>
-            </div>
-
-            {/* Amount */}
-            <div className="space-y-2">
-              <Label htmlFor="amount">Amount</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-2.5">$</span>
-                <Input
-                  id="amount"
-                  placeholder="0.00"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  className="pl-7"
-                  {...register("amount")}
-                />
+                <span className={`text-xs font-bold ${member.netBalance < 0 ? "text-blue-600" : "text-slate-500"}`}>
+                  {member.netBalance < 0 ? `Owes you $${Math.abs(member.netBalance)}` : member.netBalance > 0 ? `You owe $${Math.abs(member.netBalance)}` : "Settled"}
+                </span>
               </div>
-              {errors.amount && (
-                <p className="text-sm text-red-500">{errors.amount.message}</p>
-              )}
-            </div>
+            ))}
+          </div>
+        </div>
+      )}
 
-            {/* Note */}
-            <div className="space-y-2">
-              <Label htmlFor="note">Note (optional)</Label>
-              <Textarea
-                id="note"
-                placeholder="Dinner, rent, etc."
-                {...register("note")}
+      {/* Payment direction & Inputs - Only shown for user type or when member selected in group */}
+      {(entityType === "user" || selectedGroupMemberId) && (
+        <div className="space-y-6 animate-in fade-in slide-in-from-top-2">
+          <div className="space-y-3">
+            <Label>Payment Direction</Label>
+            <RadioGroup
+              defaultValue="youPaid"
+              onValueChange={(v) => register("paymentType").onChange({ target: { name: "paymentType", value: v } })}
+              className="grid grid-cols-2 gap-3"
+            >
+              <div className="relative">
+                <RadioGroupItem value="youPaid" id="youPaid" className="peer sr-only" />
+                <Label htmlFor="youPaid" className="flex flex-col items-center justify-center rounded-xl border-2 border-slate-100 p-4 hover:bg-slate-50 peer-data-[state=checked]:border-blue-600 peer-data-[state=checked]:bg-blue-50/50 cursor-pointer transition-all">
+                  <span className="text-xs font-bold text-blue-600">I PAID</span>
+                </Label>
+              </div>
+              <div className="relative">
+                <RadioGroupItem value="theyPaid" id="theyPaid" className="peer sr-only" />
+                <Label htmlFor="theyPaid" className="flex flex-col items-center justify-center rounded-xl border-2 border-slate-100 p-4 hover:bg-slate-50 peer-data-[state=checked]:border-blue-600 peer-data-[state=checked]:bg-blue-50/50 cursor-pointer transition-all">
+                  <span className="text-xs font-bold text-slate-600">THEY PAID</span>
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="amount">Amount</Label>
+            <div className="relative">
+              <span className="absolute left-3 top-2.5 text-slate-400 font-bold">$</span>
+              <Input
+                id="amount"
+                placeholder="0.00"
+                type="number"
+                step="0.01"
+                className="pl-7 border-slate-200 focus-visible:ring-blue-600"
+                {...register("amount")}
               />
             </div>
-          </>
-        )}
+            {errors.amount && <p className="text-xs text-red-500 font-medium">{errors.amount.message}</p>}
+          </div>
 
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={isSubmitting || !selectedGroupMemberId}
-        >
-          {isSubmitting ? "Recording..." : "Record settlement"}
-        </Button>
-      </form>
-    );
-  }
+          <div className="space-y-2">
+            <Label htmlFor="note">Note</Label>
+            <Textarea
+              id="note"
+              placeholder="What was this for?"
+              className="resize-none border-slate-200 focus-visible:ring-blue-600"
+              {...register("note")}
+            />
+          </div>
+        </div>
+      )}
 
-  return null;
+      <Button
+        type="submit"
+        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 rounded-xl transition-all shadow-md shadow-blue-200"
+        disabled={isSubmitting || (entityType === "group" && !selectedGroupMemberId)}
+      >
+        {isSubmitting ? "Recording..." : "Record Settlement"}
+      </Button>
+    </form>
+  );
 }

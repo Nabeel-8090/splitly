@@ -5,17 +5,6 @@ import { api } from "@/convex/_generated/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowUpCircle, ArrowDownCircle } from "lucide-react";
 
-/**
- * Expected `balances` shape (one object per member):
- * {
- *   id:           string;           // user id
- *   name:         string;
- *   imageUrl?:    string;
- *   totalBalance: number;           // + ve ⇒ they are owed, – ve ⇒ they owe
- *   owes:   { to: string;   amount: number }[];  // this member → others
- *   owedBy: { from: string; amount: number }[];  // others → this member
- * }
- */
 export function GroupBalances({ balances }) {
   const { data: currentUser } = useConvexQuery(api.users.getCurrentUser);
 
@@ -40,12 +29,10 @@ export function GroupBalances({ balances }) {
 
   const userMap = Object.fromEntries(balances.map((b) => [b.id, b]));
 
-  // Who owes me?
   const owedByMembers = me.owedBy
     .map(({ from, amount }) => ({ ...userMap[from], amount }))
     .sort((a, b) => b.amount - a.amount);
 
-  // Whom do I owe?
   const owingToMembers = me.owes
     .map(({ to, amount }) => ({ ...userMap[to], amount }))
     .sort((a, b) => b.amount - a.amount);
@@ -57,17 +44,17 @@ export function GroupBalances({ balances }) {
 
   /* ───── UI ────────────────────────────────────────────────────────────── */
   return (
-    <div className="space-y-4">
-      {/* Current user's total balance */}
-      <div className="text-center pb-4 border-b">
-        <p className="text-sm text-muted-foreground mb-1">Your balance</p>
+    <div className="space-y-6">
+      {/* Current user's total balance - Themed Blue */}
+      <div className="text-center pb-6 border-b border-blue-50">
+        <p className="text-xs uppercase tracking-wider font-semibold text-slate-500 mb-1">Your Net Balance</p>
         <p
-          className={`text-2xl font-bold ${
+          className={`text-3xl font-bold ${
             me.totalBalance > 0
-              ? "text-green-600"
+              ? "text-blue-600"
               : me.totalBalance < 0
-                ? "text-red-600"
-                : ""
+                ? "text-slate-700"
+                : "text-slate-400"
           }`}
         >
           {me.totalBalance > 0
@@ -76,7 +63,7 @@ export function GroupBalances({ balances }) {
               ? `-$${Math.abs(me.totalBalance).toFixed(2)}`
               : "$0.00"}
         </p>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="text-sm font-medium text-blue-500/80 mt-1">
           {me.totalBalance > 0
             ? "You are owed money"
             : me.totalBalance < 0
@@ -86,35 +73,35 @@ export function GroupBalances({ balances }) {
       </div>
 
       {isAllSettledUp ? (
-        <div className="text-center py-4">
-          <p className="text-muted-foreground">Everyone is settled up!</p>
+        <div className="text-center py-8 bg-blue-50/50 rounded-xl border border-dashed border-blue-200">
+          <p className="text-blue-600 font-medium">Everyone is settled up! 🧊</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-6">
           {/* People who owe the current user */}
           {owedByMembers.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium flex items-center mb-3">
-                <ArrowUpCircle className="h-4 w-4 text-green-500 mr-2" />
+              <h3 className="text-xs uppercase tracking-widest font-bold flex items-center mb-4 text-blue-600">
+                <ArrowUpCircle className="h-4 w-4 mr-2" />
                 Owed to you
               </h3>
               <div className="space-y-3">
                 {owedByMembers.map((member) => (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between"
+                    className="flex items-center justify-between p-2 rounded-lg hover:bg-blue-50/50 transition-colors"
                   >
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-8 w-8">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-9 w-9 border border-blue-100">
                         <AvatarImage src={member.imageUrl} />
-                        <AvatarFallback>
+                        <AvatarFallback className="bg-blue-50 text-blue-600">
                           {member.name?.charAt(0) ?? "?"}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-sm">{member.name}</span>
+                      <span className="text-sm font-medium text-slate-700">{member.name}</span>
                     </div>
-                    <span className="font-medium text-green-600">
-                      ${member.amount.toFixed(2)}
+                    <span className="font-semibold text-blue-600">
+                      +${member.amount.toFixed(2)}
                     </span>
                   </div>
                 ))}
@@ -125,27 +112,27 @@ export function GroupBalances({ balances }) {
           {/* People the current user owes */}
           {owingToMembers.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium flex items-center mb-3">
-                <ArrowDownCircle className="h-4 w-4 text-red-500 mr-2" />
+              <h3 className="text-xs uppercase tracking-widest font-bold flex items-center mb-4 text-slate-500">
+                <ArrowDownCircle className="h-4 w-4 mr-2" />
                 You owe
               </h3>
               <div className="space-y-3">
                 {owingToMembers.map((member) => (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between"
+                    className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors"
                   >
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-8 w-8">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-9 w-9 border border-slate-100">
                         <AvatarImage src={member.imageUrl} />
-                        <AvatarFallback>
+                        <AvatarFallback className="bg-slate-50 text-slate-500">
                           {member.name?.charAt(0) ?? "?"}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-sm">{member.name}</span>
+                      <span className="text-sm font-medium text-slate-700">{member.name}</span>
                     </div>
-                    <span className="font-medium text-red-600">
-                      ${member.amount.toFixed(2)}
+                    <span className="font-semibold text-slate-600">
+                      -${member.amount.toFixed(2)}
                     </span>
                   </div>
                 ))}

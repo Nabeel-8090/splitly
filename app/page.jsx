@@ -1,184 +1,144 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ArrowRight, CheckCircle2, Zap, Users, Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import Image from "next/image";
-import { FEATURES, STEPS, TESTIMONIALS } from "@/lib/landing";
+import { FEATURES, STEPS } from "@/lib/landing";
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col pt-16">
-      {/* ───── Hero ───── */}
-      <section className="mt-20 pb-12 space-y-10 md:space-y-15 px-5">
-        <div className="container mx-auto px-4 md:px-6 text-center space-y-6">
-          <Badge variant="outline" className="bg-green-100 text-green-700">
-            Split expenses. Simplify life.
-          </Badge>
+    <div className="flex flex-col">
+      {/* ───── Hero Section (Asymmetric Layout) ───── */}
+      <section className="relative pt-24 pb-20 md:pt-32 md:pb-32 overflow-hidden">
+        {/* Subtle Background Glows */}
+        <div className="absolute top-0 -left-4 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob" />
+        <div className="absolute top-0 -right-4 w-72 h-72 bg-sky-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-2000" />
 
-          <h1 className="gradient-title mx-auto max-w-6xl text-4xl font-bold md:text-8xl">
-            The smartest way to split expenses with friends
-          </h1>
+        <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+          <div className="text-left space-y-8">
+            <Badge variant="outline" className="px-4 py-1.5 border-blue-200 bg-blue-50/50 text-blue-700 backdrop-blur-sm">
+              ✨ Smart Expense Tracking
+            </Badge>
 
-          <p className="mx-auto max-w-[700px] text-gray-500 md:text-xl/relaxed">
-            Track shared expenses, split bills effortlessly, and settle up
-            quickly. Never worry about who owes who again.
-          </p>
+            <h1 className="text-5xl md:text-7xl font-black tracking-tight leading-[1.1]">
+              Splitting bills <br />
+              <span className="gradient-title">without the math.</span>
+            </h1>
 
-          <div className="flex flex-col items-center gap-4 sm:flex-row justify-center">
-            <Button
-              asChild
-              size="lg"
-              className="bg-green-600 hover:bg-green-700"
-            >
-              <Link href="/dashboard">
-                Get Started
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="border-green-600 text-green-600 hover:bg-green-50"
-            >
-              <Link href="#how-it-works">See How It Works</Link>
-            </Button>
+            <p className="max-w-[500px] text-slate-600 text-lg md:text-xl leading-relaxed">
+              Join thousands of friends who use <b>Splitly</b> to track shared costs, settle debts, and stay friends—all in one place.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Button size="lg" className="h-14 px-8 bg-blue-600 hover:bg-blue-700 shadow-xl shadow-blue-200/50 transition-all hover:-translate-y-1">
+                <Link href="/dashboard" className="flex items-center">
+                  Start Splitting Now <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+              <Button variant="ghost" size="lg" className="h-14 px-8 text-blue-600 hover:bg-blue-50">
+                <Link href="#features">See features</Link>
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <div className="container mx-auto max-w-5xl overflow-hidden rounded-xl shadow-xl">
-          <div className="gradient p-1 aspect-[16/9]">
-            <Image
-              src="/hero.png"
-              width={1280}
-              height={720}
-              alt="Banner"
-              className="rounded-lg mx-auto"
-              priority
-            />
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-sky-400 rounded-2xl blur opacity-20 group-hover:opacity-30 transition duration-1000"></div>
+            <div className="relative bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100">
+              <Image
+                src="/hero.png" 
+                width={800}
+                height={600}
+                alt="Splitly Dashboard"
+                className="w-full h-auto transform transition duration-500 group-hover:scale-105"
+                priority
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ───── Features ───── */}
-      <section id="features" className="bg-gray-50 py-20">
-        <div className="container mx-auto px-4 md:px-6 text-center">
-          <Badge variant="outline" className="bg-green-100 text-green-700">
-            Features
-          </Badge>
-          <h2 className="gradient-title mt-2 text-3xl md:text-4xl">
-            Everything you need to split expenses
-          </h2>
-          <p className="mx-auto mt-3 max-w-[700px] text-gray-500 md:text-xl/relaxed">
-            Our platform provides all the tools you need to handle shared
-            expenses with ease.
-          </p>
+      {/* ───── Features (Grid with Hover Effects) ───── */}
+      <section id="features" className="py-24 bg-slate-50/50 border-y border-slate-100">
+        <div className="container mx-auto px-6">
+          <div className="max-w-2xl mx-auto text-center mb-16 space-y-4">
+            <h2 className="text-3xl md:text-5xl font-bold text-slate-900">Built for modern groups</h2>
+            <p className="text-slate-500 text-lg">No more spreadsheets or awkward "who owes who" texts.</p>
+          </div>
 
-          <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid md:grid-cols-3 gap-8">
             {FEATURES.map(({ title, Icon, bg, color, description }) => (
-              <Card
-                key={title}
-                className="flex flex-col items-center space-y-4 p-6 text-center"
-              >
-                <div className={`rounded-full p-3 ${bg}`}>
-                  <Icon className={`h-6 w-6 ${color}`} />
+              <Card key={title} className="group p-8 border-none bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-colors ${bg.replace('green', 'blue')}`}>
+                  <Icon className={`h-7 w-7 ${color.replace('green', 'blue')}`} />
                 </div>
-
-                <h3 className="text-xl font-bold">{title}</h3>
-                <p className="text-gray-500">{description}</p>
+                <h3 className="text-xl font-bold mb-3 text-slate-800">{title}</h3>
+                <p className="text-slate-500 leading-relaxed">{description}</p>
               </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ───── How it works ───── */}
-      <section id="how-it-works" className="py-20">
-        <div className="container mx-auto px-4 md:px-6 text-center">
-          <Badge variant="outline" className="bg-green-100 text-green-700">
-            How It Works
-          </Badge>
-          <h2 className="gradient-title mt-2 text-3xl md:text-4xl">
-            Splitting expenses has never been easier
-          </h2>
-          <p className="mx-auto mt-3 max-w-[700px] text-gray-500 md:text-xl/relaxed">
-            Follow these simple steps to start tracking and splitting expenses
-            with friends.
-          </p>
-
-          <div className="mx-auto mt-12 grid max-w-5xl gap-8 md:grid-cols-3">
-            {STEPS.map(({ label, title, description }) => (
-              <div key={label} className="flex flex-col items-center space-y-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-xl font-bold text-green-600">
-                  {label}
-                </div>
-                <h3 className="text-xl font-bold">{title}</h3>
-                <p className="text-gray-500 text-center">{description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───── Testimonials ───── */}
-      <section className="bg-gray-50 py-20">
-        <div className="container mx-auto px-4 md:px-6 text-center">
-          <Badge variant="outline" className="bg-green-100 text-green-700">
-            Testimonials
-          </Badge>
-          <h2 className="gradient-title mt-2 text-3xl md:text-4xl">
-            What our users are saying
-          </h2>
-
-          <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {TESTIMONIALS.map(({ quote, name, role, image }) => (
-              <Card key={name} className="flex flex-col justify-between">
-                <CardContent className="space-y-4 p-6">
-                  <p className="text-gray-500">{quote}</p>
-                  <div className="flex items-center space-x-3">
-                    <Avatar>
-                      {/* Placeholder avatar */}
-                      <AvatarImage src={image} alt={name} />
-                      <AvatarFallback className="uppercase">
-                        {name.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="text-left">
-                      <p className="text-sm font-medium">{name}</p>
-                      <p className="text-sm text-muted-foreground">{role}</p>
-                    </div>
+      {/* ───── How It Works (Timeline UI) ───── */}
+      <section id="how-it-works" className="py-24">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col md:flex-row gap-12 items-center">
+            <div className="md:w-1/3 space-y-6">
+              <h2 className="text-4xl font-bold leading-tight">Three steps to <br/> financial peace.</h2>
+              <p className="text-slate-500">We handled the complex logic so you don't have to.</p>
+              <div className="h-1 w-20 bg-blue-600 rounded-full"></div>
+            </div>
+            
+            <div className="md:w-2/3 grid gap-6">
+              {STEPS.map(({ label, title, description }) => (
+                <div key={label} className="flex gap-6 p-6 rounded-2xl hover:bg-slate-50 transition-colors group">
+                  <span className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg shadow-blue-200">
+                    {label}
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold mb-1 group-hover:text-blue-600 transition-colors">{title}</h3>
+                    <p className="text-slate-500">{description}</p>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ───── Call‑to‑Action ───── */}
-      <section className="py-20 gradient">
-        <div className="container mx-auto px-4 md:px-6 text-center space-y-6">
-          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl text-white">
-            Ready to simplify expense sharing?
-          </h2>
-          <p className="mx-auto max-w-[600px] text-green-100 md:text-xl/relaxed">
-            Join thousands of users who have made splitting expenses
-            stress‑free.
-          </p>
-          <Button asChild size="lg" className="bg-green-800 hover:opacity-90">
-            <Link href="/dashboard">
-              Get Started
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+      {/* ───── Modernized CTA ───── */}
+      <section className="container mx-auto px-6 mb-24">
+        <div className="gradient rounded-3xl p-12 md:p-20 text-center relative overflow-hidden shadow-2xl shadow-blue-200">
+            {/* Background pattern */}
+            <div className="absolute inset-0 opacity-10" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '32px 32px'}}></div>
+            
+            <div className="relative z-10 space-y-8">
+                <h2 className="text-4xl md:text-6xl font-black text-white leading-tight">
+                    Ready to settle up?
+                </h2>
+                <p className="text-blue-50 text-xl max-w-xl mx-auto">
+                    Create your first group in seconds. No credit card required.
+                </p>
+                <Button asChild size="lg" variant="secondary" className="h-16 px-10 text-lg font-bold hover:scale-105 transition-transform bg-white text-blue-600 border-none shadow-xl">
+                    <Link href="/dashboard" className="flex items-center">
+                        Get Splitly Free <ArrowRight className="ml-2" />
+                    </Link>
+                </Button>
+            </div>
         </div>
       </section>
 
-      {/* ───── Footer ───── */}
-      <footer className="border-t bg-gray-50 py-12 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} Splitr. All rights reserved.
+      <footer className="py-12 border-t border-slate-100 bg-white">
+        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <span className="text-2xl font-black text-blue-600">Splitly.</span>
+            <p className="text-slate-400 text-sm italic">
+                Settle smarter, not harder.
+            </p>
+            <p className="text-slate-400 text-sm">
+                © {new Date().getFullYear()} Splitly. All rights reserved.
+            </p>
+        </div>
       </footer>
     </div>
   );

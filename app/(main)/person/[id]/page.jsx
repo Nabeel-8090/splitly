@@ -27,7 +27,7 @@ export default function PersonExpensesPage() {
   if (isLoading) {
     return (
       <div className="container mx-auto py-12">
-        <BarLoader width={"100%"} color="#36d7b7" />
+        <BarLoader width={"100%"} color="#3b82f6" />
       </div>
     );
   }
@@ -43,7 +43,7 @@ export default function PersonExpensesPage() {
         <Button
           variant="outline"
           size="sm"
-          className="mb-4"
+          className="mb-4 hover:text-blue-600 hover:border-blue-200"
           onClick={() => router.back()}
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -51,27 +51,27 @@ export default function PersonExpensesPage() {
         </Button>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-16 w-16">
+          <div className="flex items-center gap-4">
+            <Avatar className="h-20 w-20 border-2 border-blue-50">
               <AvatarImage src={otherUser?.imageUrl} />
-              <AvatarFallback>
+              <AvatarFallback className="bg-blue-50 text-blue-600 text-xl font-bold">
                 {otherUser?.name?.charAt(0) || "?"}
               </AvatarFallback>
             </Avatar>
             <div>
-              <h1 className="text-4xl gradient-title">{otherUser?.name}</h1>
-              <p className="text-muted-foreground">{otherUser?.email}</p>
+              <h1 className="text-4xl font-bold text-slate-900">{otherUser?.name}</h1>
+              <p className="text-slate-500">{otherUser?.email}</p>
             </div>
           </div>
 
           <div className="flex gap-2">
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="hover:bg-blue-50 hover:text-blue-600 border-slate-200">
               <Link href={`/settlements/user/${params.id}`}>
                 <ArrowLeftRight className="mr-2 h-4 w-4" />
                 Settle up
               </Link>
             </Button>
-            <Button asChild>
+            <Button asChild className="bg-blue-600 hover:bg-blue-700 shadow-sm">
               <Link href={`/expenses/new`}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add expense
@@ -81,53 +81,61 @@ export default function PersonExpensesPage() {
         </div>
       </div>
 
-      {/* Balance card */}
-      <Card className="mb-6">
+      {/* Balance card - Themed Blue */}
+      <Card className="mb-8 border-blue-100 bg-gradient-to-r from-white to-blue-50/30">
         <CardHeader className="pb-2">
-          <CardTitle className="text-xl">Balance</CardTitle>
+          <CardTitle className="text-sm font-semibold uppercase tracking-wider text-slate-500">Total Balance</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex justify-between items-center">
-            <div>
+            <div className="text-lg">
               {balance === 0 ? (
-                <p>You are all settled up</p>
+                <p className="text-slate-600">You are all settled up</p>
               ) : balance > 0 ? (
-                <p>
-                  <span className="font-medium">{otherUser?.name}</span> owes
+                <p className="text-slate-700">
+                  <span className="font-semibold text-blue-600">{otherUser?.name}</span> owes
                   you
                 </p>
               ) : (
-                <p>
-                  You owe <span className="font-medium">{otherUser?.name}</span>
+                <p className="text-slate-700">
+                  You owe <span className="font-semibold text-slate-900">{otherUser?.name}</span>
                 </p>
               )}
             </div>
             <div
-              className={`text-2xl font-bold ${balance > 0 ? "text-green-600" : balance < 0 ? "text-red-600" : ""}`}
+              className={`text-3xl font-bold ${
+                balance > 0 ? "text-blue-600" : balance < 0 ? "text-slate-800" : "text-slate-400"
+              }`}
             >
-              ${Math.abs(balance).toFixed(2)}
+              {balance > 0 ? "+" : ""}${Math.abs(balance).toFixed(2)}
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Tabs for expenses and settlements */}
+      {/* Tabs - Themed Blue */}
       <Tabs
         defaultValue="expenses"
         value={activeTab}
         onValueChange={setActiveTab}
-        className="space-y-4"
+        className="space-y-6"
       >
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="expenses">
+        <TabsList className="grid w-full grid-cols-2 bg-slate-100/80 p-1">
+          <TabsTrigger 
+            value="expenses" 
+            className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
+          >
             Expenses ({expenses.length})
           </TabsTrigger>
-          <TabsTrigger value="settlements">
+          <TabsTrigger 
+            value="settlements"
+            className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm"
+          >
             Settlements ({settlements.length})
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="expenses" className="space-y-4">
+        <TabsContent value="expenses" className="space-y-4 outline-none">
           <ExpenseList
             expenses={expenses}
             showOtherPerson={false}
@@ -136,7 +144,7 @@ export default function PersonExpensesPage() {
           />
         </TabsContent>
 
-        <TabsContent value="settlements" className="space-y-4">
+        <TabsContent value="settlements" className="space-y-4 outline-none">
           <SettlementList
             settlements={settlements}
             userLookupMap={{ [otherUser.id]: otherUser }}
